@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Remove Duplicates – Visualizer</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        padding: 20px;
+      }
+
+      h1 {
+        margin-bottom: 5px;
+      }
+
+      input {
+        width: 400px;
+        padding: 8px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 8px 14px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-left: 8px;
+      }
+
+      #chart {
+        display: flex;
+        align-items: flex-end;
+        height: 300px;
+        margin-top: 30px;
+        border-left: 2px solid #333;
+        border-bottom: 2px solid #333;
+        padding: 10px;
+        gap: 6px;
+      }
+
+      .bar {
+        width: 30px;
+        background: steelblue;
+        position: relative;
+      }
+
+      .bar.left {
+        background: orange;
+      }
+
+      .bar.right {
+        background: crimson;
+      }
+
+      .bar span {
+        position: absolute;
+        top: -24px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 16px;
+        font-weight: bold;
+        color: #222;
+      }
+
+      #water {
+        position: absolute;
+        background: rgba(0, 150, 255, 0.3);
+        pointer-events: none;
+      }
+
+      #info {
+        margin-top: 20px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Remove Duplicates – Animation</h1>
+    <p>Enter sorted array (comma separated):</p>
+    <input id="input" value="1,1,1,2,2,3" />
+    <button onclick="start()">Start Animation</button>
+    <button onclick="step()">Step</button>
+    <div id="chartWrapper" style="position: relative">
+      <div id="chart"></div>
+    </div>
+    <div id="info"></div>
+    <script>
+      let arr, i, k, steps, stepIdx;
+      function start() {
+        arr = document.getElementById("input").value.split(",").map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+        if (arr.length < 1) {
+          alert("Enter at least one number");
+          return;
+        }
+        i = 0;
+        k = 0;
+        steps = [];
+        stepIdx = 0;
+        // Precompute steps
+        let A = [...arr];
+        let _i = 0, _k = 0;
+        while (_i < A.length) {
+          let action = {A: [...A], i: _i, k: _k, pop: false, desc: ""};
+          if (_i === 0) {
+            _k += 1;
+            action.desc = `First element, increment k (${_k})`;
+            _i += 1;
+          } else {
+            if (A[_i] !== A[_i-1]) {
+              _k = 1;
+              action.desc = `New value, reset k (${_k})`;
+              _i += 1;
+            } else if (A[_i] === A[_i-1] && _k === 1) {
+              _k += 1;
+              action.desc = `Duplicate, increment k (${_k})`;
+              _i += 1;
+            } else if (A[_i] === A[_i-1] && _k > 1) {
+              _k += 1;
+              action.pop = true;
+              action.desc = `Duplicate > 2, pop at ${_i}`;
+              A.splice(_i, 1);
+            } else {
+              _i += 1;
+            }
+          }
+          steps.push(action);
+        }
+        steps.push({A: [...A], i: _i, k: _k, pop: false, desc: `Done. Length = ${A.length}`});
+        draw();
+        document.getElementById("info").innerHTML = "";
+      }
+      function step() {
+        if (!steps || stepIdx >= steps.length) {
+          document.getElementById("info").innerHTML += "<br><strong>✅ Done!</strong>";
+          return;
+        }
+        draw();
+        stepIdx++;
+      }
+      function draw() {
+        if (!steps || stepIdx >= steps.length) return;
+        const s = steps[stepIdx];
+        const chart = document.getElementById("chart");
+        chart.innerHTML = "";
+        s.A.forEach((val, idx) => {
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          if (idx === s.i) bar.classList.add("current");
+          if (idx === s.i-1) bar.classList.add("prev");
+          bar.style.opacity = s.pop && idx === s.i ? 0.3 : 1;
+          const label = document.createElement("span");
+          label.textContent = val;
+          bar.appendChild(label);
+          chart.appendChild(bar);
+        });
+        document.getElementById("info").innerHTML = `
+          Step ${stepIdx+1} / ${steps.length}<br>
+          i = ${s.i}, k = ${s.k}<br>
+          ${s.desc}
+        `;
+      }
+    </script>
+  </body>
+</html>
